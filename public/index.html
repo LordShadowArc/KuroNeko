@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KuroNeko - Güvenli Sohbet</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <div class="app-container" id="app-root">
+        <div id="login-screen" class="screen">
+            <div class="brand">
+                <span class="cat-icon">🐈‍⬛</span>
+                <h1>KuroNeko</h1>
+                <p>Güvenli ve Animasyonlu Sohbet</p>
+            </div>
+            <div class="form-group">
+                <input type="text" id="username-input" placeholder="Takma adın nedir?" autocomplete="off">
+                <input type="text" id="room-input" placeholder="Oda Kodu" autocomplete="off">
+                <button id="start-btn">Sohbete Sız</button>
+            </div>
+        </div>
+
+        <div id="chat-screen" class="screen hidden">
+            <div class="chat-header">
+                <div class="header-info">
+                    <span class="status-dot"></span>
+                    <h2 id="chat-with">Oda: <span id="current-room-id">...</span></h2>
+                </div>
+                
+                <div class="header-actions" style="display: flex; gap: 8px;">
+                    <button id="export-chat-btn" style="background: #27ae60; color: #fff; padding: 5px 10px; font-size: 0.8rem;">📥 İndir</button>
+                    <button id="import-chat-trigger" style="background: #2980b9; color: #fff; padding: 5px 10px; font-size: 0.8rem;">📤 Yükle</button>
+                    <input type="file" id="import-chat-input" accept=".json" style="display: none;">
+                </div>
+
+                <div class="theme-selector">
+                    <div class="theme-dot" style="background: #141414;" onclick="changeTheme('default')"></div>
+                    <div class="theme-dot" style="background: #05050a; border-color: #ff0055;" onclick="changeTheme('cyberpunk')"></div>
+                    <div class="theme-dot" style="background: #1f1518; border-color: #ffb7c5;" onclick="changeTheme('sakura')"></div>
+                </div>
+                <button id="leave-btn" style="padding: 6px 12px; font-size: 0.85rem;">Ayrıl</button>
+            </div>
+
+            <div id="chat-messages" class="messages-container"></div>
+
+            <div class="chat-footer">
+                <div class="attachment-container">
+                    <span class="quick-action-btn" id="attach-main-btn">📎</span>
+                    <div class="attachment-menu hidden" id="attach-menu">
+                        <div class="attachment-item" id="opt-media">🖼️ Medya Gönder</div>
+                        <div class="attachment-item" id="opt-file">📄 Dosya Gönder</div>
+                        <div class="attachment-item" id="opt-folder">📁 Klasör Gönder (ZIP)</div>
+                    </div>
+                </div>
+
+                <input type="file" id="input-media" accept="image/*,video/*,audio/*" style="display: none;">
+                <input type="file" id="input-file" style="display: none;">
+                <input type="file" id="input-folder" webkitdirectory directory multiple style="display: none;">
+                <input type="file" id="input-sticker-source" accept="image/*" style="display: none;">
+
+                <input type="text" id="message-input" placeholder="Bir şeyler fısılda..." autocomplete="off">
+
+                <div style="display: flex; gap: 5px;">
+                    <span class="quick-action-btn" id="opt-gif">🎬</span>
+                    <span class="quick-action-btn" id="opt-sticker">✂️</span>
+                </div>
+
+                <button id="send-btn" style="padding: 10px 15px;">Gönder</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="action-sheet-overlay" class="sheet-overlay hidden"></div>
+    <div id="action-sheet" class="bottom-sheet hidden">
+        <div class="sheet-handle"></div>
+        <div class="sheet-options">
+            <div class="sheet-option" id="sheet-edit-btn">✏️ Mesajı Düzenle</div>
+            <div class="sheet-option delete" id="sheet-delete-btn">🗑️ Mesajı Sil</div>
+            <div class="sheet-option cancel" id="sheet-cancel-btn">Vazgeç</div>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="kuro-modal">
+        <div class="modal-header">
+            <h3>Özel Mesaj Düzenleme</h3>
+            <span class="close-modal" id="close-edit-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <input type="text" id="edit-message-input" placeholder="Mesajını güncelle...">
+            <button id="save-edit-btn" style="background:#2ecc71; color:#fff;">Değişiklikleri Sinsi Yap</button>
+        </div>
+    </div>
+
+    <div id="gif-modal" class="kuro-modal">
+        <div class="modal-header">
+            <h3>🐱 Tenor GIF Odası</h3>
+            <span class="close-modal" id="close-gif-modal">&times;</span>
+        </div>
+        <div class="gif-search-bar">
+            <input type="text" id="gif-search-input" placeholder="GIF Ara...">
+            <button id="gif-search-btn">Ara</button>
+        </div>
+        <div class="gif-results-grid" id="gif-results"></div>
+    </div>
+
+    <div id="sticker-modal" class="kuro-modal">
+        <div class="modal-header">
+            <h3>✂️ Çıkartma Atölyesi</h3>
+            <span class="close-modal" id="close-sticker-modal">&times;</span>
+        </div>
+        <div class="sticker-maker-zone">
+            <canvas id="sticker-canvas" class="preview-canvas"></canvas>
+            <button id="sticker-select-btn">Resim Seç</button>
+            <button id="sticker-send-btn" class="hidden" style="background:#2ecc71;">Atla!</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/shared/socket-events.js"></script>
+    <script src="/vendor/jszip.min.js"></script>
+    <script src="/js/renderer.js"></script>
+</body>
+</html>

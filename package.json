@@ -1,0 +1,23 @@
+{
+  "name": "kuroneko-global",
+  "version": "1.0.0",
+  "description": "Kusursuz Anime Odaklı Soket Sohbet Motoru",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "npm run check",
+    "check": "node -c server.js && node -c src/server/app.js && node -c src/server/config.js && node -c src/server/socket/index.js && node -c src/server/socket/validators.js && node -c src/server/socket/room-store.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "jszip": "^3.10.1",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.3"
+  }
+}
